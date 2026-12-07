@@ -255,9 +255,12 @@ st.markdown(
             scroll-margin-top: 4rem;
         }
 
-        .stTabs [data-baseweb="tab-panel"] {
-            padding-left: 0;
-            padding-right: 11.75rem;
+        .stTabs [data-baseweb="tab-panel"],
+        .stTabs [role="tabpanel"],
+        .stTabs [data-testid="stTabPanel"] {
+            box-sizing: border-box;
+            padding-left: 0 !important;
+            padding-right: 11.75rem !important;
         }
 
         @media (max-width: 900px) {
@@ -280,9 +283,11 @@ st.markdown(
                 width: auto;
             }
 
-            .stTabs [data-baseweb="tab-panel"] {
-                padding-left: 0;
-                padding-right: 0;
+            .stTabs [data-baseweb="tab-panel"],
+            .stTabs [role="tabpanel"],
+            .stTabs [data-testid="stTabPanel"] {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
             }
         }
 
@@ -1317,7 +1322,7 @@ with compensation_tab:
             tab_anchor("comp-role")
             st.subheader("Median compensation by developer type")
             st.caption(
-                "Developer types are multi-select. A respondent who selected multiple roles "
+                "Developer types are multi-select for 2019-2022. A respondent who selected multiple roles "
                 "is counted in each selected role. Each chart shows the top 10 developer types "
                 "for that survey year, with at least 10 respondents per role."
             )
@@ -3219,10 +3224,12 @@ with about_tab:
         mix (Not relevant to the compensation model), and role mix.
 
         Survey participation changes substantially over time not only in the total
-        number of responses but also Changes in wording, response options, and AISelect formats
-        can also affect comparisons. Confidence intervals and model results should
-        therefore be read as evidence about these survey samples, not definitive
-        claims about all developers or all AI tools.
+        number of responses but also changes in wording of questions, response options, 
+        and different formats in the way the question is asked. All of these can contribute
+        to make comparisons between years less intreprtable. This dashboard attempted to make
+        the most useful and intreprtable comparisons as possible despite these limitations.
+        Confidence intervals and model results should therefore be read as evidence about these 
+        survey samples, not definitive claims about all developers or all AI tools.
         """,
         unsafe_allow_html=True,
     )
