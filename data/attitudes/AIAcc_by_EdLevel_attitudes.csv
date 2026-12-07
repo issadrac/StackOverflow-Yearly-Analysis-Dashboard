@@ -1,0 +1,121 @@
+Year,Group,Attitude,Percentage
+2023,Primary/elementary school,Highly trust,5.970149253731343
+2023,Primary/elementary school,Somewhat trust,45.59701492537314
+2023,Primary/elementary school,Neither trust nor distrust,25.37313432835821
+2023,Primary/elementary school,Somewhat distrust,18.134328358208958
+2023,Primary/elementary school,Highly distrust,4.925373134328359
+2023,Secondary school,Highly trust,3.048876316203049
+2023,Secondary school,Somewhat trust,42.41709885274242
+2023,Secondary school,Neither trust nor distrust,28.665723715228665
+2023,Secondary school,Somewhat distrust,20.933521923620933
+2023,Secondary school,Highly distrust,4.934779192204934
+2023,Some college,Highly trust,2.7284641963541048
+2023,Some college,Somewhat trust,39.02061241510783
+2023,Some college,Neither trust nor distrust,30.310973430239486
+2023,Some college,Somewhat distrust,21.791969498391516
+2023,Some college,Highly distrust,6.147980459907066
+2023,Associate degree,Highly trust,2.729528535980149
+2023,Associate degree,Somewhat trust,40.198511166253105
+2023,Associate degree,Neither trust nor distrust,31.166253101736974
+2023,Associate degree,Somewhat distrust,20.44665012406948
+2023,Associate degree,Highly distrust,5.459057071960298
+2023,Bachelor's degree,Highly trust,2.665388302972196
+2023,Bachelor's degree,Somewhat trust,39.98082454458293
+2023,Bachelor's degree,Neither trust nor distrust,30.830297219558965
+2023,Bachelor's degree,Somewhat distrust,21.53403643336529
+2023,Bachelor's degree,Highly distrust,4.9894534995206135
+2023,Master's degree,Highly trust,2.549472771919688
+2023,Master's degree,Somewhat trust,36.71818575761953
+2023,Master's degree,Neither trust nor distrust,32.36313736819298
+2023,Master's degree,Somewhat distrust,22.511916799075546
+2023,Master's degree,Highly distrust,5.857287303192258
+2023,Professional degree,Highly trust,3.6499377851513892
+2023,Professional degree,Somewhat trust,36.58233098299461
+2023,Professional degree,Neither trust nor distrust,28.950642886768975
+2023,Professional degree,Somewhat distrust,23.8490253007051
+2023,Professional degree,Highly distrust,6.968063044379925
+2023,Other,Highly trust,5.981112277019937
+2023,Other,Somewhat trust,35.88667366211962
+2023,Other,Neither trust nor distrust,29.69569779643232
+2023,Other,Somewhat distrust,21.720881427072403
+2023,Other,Highly distrust,6.715634837355719
+2024,Primary/elementary school,Highly trust,4.468412942989214
+2024,Primary/elementary school,Somewhat trust,42.3728813559322
+2024,Primary/elementary school,Neither trust nor distrust,24.19106317411402
+2024,Primary/elementary school,Somewhat distrust,19.876733436055467
+2024,Primary/elementary school,Highly distrust,9.090909090909092
+2024,Secondary school,Highly trust,3.223021582733813
+2024,Secondary school,Somewhat trust,39.07913669064748
+2024,Secondary school,Neither trust nor distrust,24.258992805755394
+2024,Secondary school,Somewhat distrust,25.294964028776977
+2024,Secondary school,Highly distrust,8.143884892086332
+2024,Some college,Highly trust,2.4326101249178174
+2024,Some college,Somewhat trust,37.628753013368396
+2024,Some college,Neither trust nor distrust,25.268463730002193
+2024,Some college,Somewhat distrust,24.63291694060925
+2024,Some college,Highly distrust,10.037256191102346
+2024,Associate degree,Highly trust,2.1081576535288726
+2024,Associate degree,Somewhat trust,40.60494958753437
+2024,Associate degree,Neither trust nor distrust,27.68102658111824
+2024,Associate degree,Somewhat distrust,23.373052245646196
+2024,Associate degree,Highly distrust,6.232813932172319
+2024,Bachelor's degree,Highly trust,2.5096013773010197
+2024,Bachelor's degree,Somewhat trust,41.76268043967686
+2024,Bachelor's degree,Neither trust nor distrust,27.0096675936962
+2024,Bachelor's degree,Somewhat distrust,21.454112038140643
+2024,Bachelor's degree,Highly distrust,7.263938551185274
+2024,Master's degree,Highly trust,2.504452359750668
+2024,Master's degree,Somewhat trust,39.06945681211042
+2024,Master's degree,Neither trust nor distrust,27.426536064113982
+2024,Master's degree,Somewhat distrust,22.91852181656278
+2024,Master's degree,Highly distrust,8.081032947462155
+2024,Professional degree,Highly trust,3.0800821355236137
+2024,Professional degree,Somewhat trust,37.37166324435318
+2024,Professional degree,Neither trust nor distrust,24.914442162902123
+2024,Professional degree,Somewhat distrust,24.777549623545518
+2024,Professional degree,Highly distrust,9.856262833675565
+2024,Other,Highly trust,4.330708661417323
+2024,Other,Somewhat trust,35.039370078740156
+2024,Other,Neither trust nor distrust,27.755905511811026
+2024,Other,Somewhat distrust,24.606299212598426
+2024,Other,Highly distrust,8.267716535433072
+2025,Primary/elementary school,Highly trust,10.507246376811594
+2025,Primary/elementary school,Somewhat trust,30.07246376811594
+2025,Primary/elementary school,Neither trust nor distrust,14.855072463768115
+2025,Primary/elementary school,Somewhat distrust,24.637681159420293
+2025,Primary/elementary school,Highly distrust,19.92753623188406
+2025,Secondary school,Highly trust,3.465553235908142
+2025,Secondary school,Somewhat trust,24.968684759916492
+2025,Secondary school,Neither trust nor distrust,20.542797494780793
+2025,Secondary school,Somewhat distrust,27.390396659707722
+2025,Secondary school,Highly distrust,23.632567849686847
+2025,Some college,Highly trust,2.788191190253046
+2025,Some college,Somewhat trust,26.054358013120897
+2025,Some college,Neither trust nor distrust,20.876288659793815
+2025,Some college,Somewhat distrust,27.8116213683224
+2025,Some college,Highly distrust,22.46954076850984
+2025,Associate degree,Highly trust,3.72848948374761
+2025,Associate degree,Somewhat trust,29.923518164435947
+2025,Associate degree,Neither trust nor distrust,20.172084130019122
+2025,Associate degree,Somewhat distrust,27.533460803059274
+2025,Associate degree,Highly distrust,18.64244741873805
+2025,Bachelor's degree,Highly trust,3.014350616571717
+2025,Bachelor's degree,Somewhat trust,31.470397346217638
+2025,Bachelor's degree,Neither trust nor distrust,21.338429364678735
+2025,Bachelor's degree,Somewhat distrust,25.35515973173722
+2025,Bachelor's degree,Highly distrust,18.821662940794692
+2025,Master's degree,Highly trust,2.743197091550072
+2025,Master's degree,Somewhat trust,30.858213065990963
+2025,Master's degree,Neither trust nor distrust,22.760824060813047
+2025,Master's degree,Somewhat distrust,25.834526826043845
+2025,Master's degree,Highly distrust,17.803238955602072
+2025,Professional degree,Highly trust,3.578947368421052
+2025,Professional degree,Somewhat trust,25.263157894736842
+2025,Professional degree,Neither trust nor distrust,21.31578947368421
+2025,Professional degree,Somewhat distrust,27.31578947368421
+2025,Professional degree,Highly distrust,22.526315789473685
+2025,Other,Highly trust,10.275689223057643
+2025,Other,Somewhat trust,25.563909774436087
+2025,Other,Neither trust nor distrust,21.303258145363408
+2025,Other,Somewhat distrust,21.804511278195488
+2025,Other,Highly distrust,21.052631578947366
