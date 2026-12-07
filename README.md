@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Stack Overflow Developer Survey Dashboard
 
 Interactive Streamlit dashboard for exploring Stack Overflow developer survey trends in compensation, programming languages, and AI.
@@ -9,11 +10,6 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Deploy
-
-Deploy `app.py` from this repository with Streamlit Community Cloud.
-
-`data/survey/combined_2019_2026.csv` is larger than GitHub's regular 100 MB file limit, so track it with Git LFS before pushing.
 
 ## Data layout
 
@@ -23,3 +19,7 @@ Deploy `app.py` from this repository with Streamlit Community Cloud.
 - `data/summaries/` contains compensation, language, and model-support summaries.
 - `data/models/ai/` contains AI model outputs.
 - `data/models/compensation/` contains compensation model coefficients.
+=======
+# StackOverflow-Yearly-Analysis-Dashboard
+This dashboard analyzes yearly data for StackOverflow in 3 main parts. Those 3 parts are developer compensation, language differences, and AI. The dashboard is created using Streamlit.
+>>>>>>> 3a32a804e447a25fe38ec870d1cf3bae2f2d8da2
