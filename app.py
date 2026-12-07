@@ -105,6 +105,22 @@ st.markdown(
             max-width: none;
         }
 
+        [data-testid="stMarkdownContainer"] p.model-explanation {
+            width: 100%;
+            max-width: none;
+        }
+
+        div[data-testid="element-container"]:has(p.model-explanation),
+        div[data-testid="element-container"]:has(p.model-explanation) [data-testid="stMarkdownContainer"] {
+            width: 100% !important;
+            max-width: none !important;
+        }
+
+        [data-testid="stMarkdownContainer"] p.attitude-footer {
+            width: 100%;
+            max-width: none;
+        }
+
         [data-testid="stMetric"] [data-testid="stMarkdownContainer"] p,
         [data-testid="stMetric"] p {
             width: auto;
@@ -185,6 +201,91 @@ st.markdown(
             background: color-mix(in srgb, var(--dashboard-accent) 15%, var(--dashboard-surface));
         }
 
+        .tab-index {
+            position: fixed;
+            top: 16rem;
+            left: auto;
+            right: 5rem;
+            width: 9.5rem;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.35rem;
+            margin: 0;
+            padding: 0.5rem 0.65rem;
+            background: color-mix(in srgb, var(--dashboard-surface) 94%, transparent);
+            border: 1px solid var(--dashboard-border);
+            border-radius: 0.7rem;
+            box-shadow: 0 4px 14px rgba(42, 66, 94, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .tab-index-label {
+            margin-right: 0;
+            margin-bottom: 0.15rem;
+            color: var(--dashboard-muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .tab-index a {
+            display: inline-block;
+            width: 100%;
+            padding: 0.3rem 0.55rem;
+            color: var(--dashboard-muted) !important;
+            border: 1px solid var(--dashboard-border);
+            border-radius: 0.45rem;
+            font-size: 0.82rem;
+            line-height: 1.2;
+            text-decoration: none !important;
+            white-space: nowrap;
+        }
+
+        .tab-index a:hover {
+            color: var(--dashboard-accent) !important;
+            border-color: var(--dashboard-accent);
+            background: color-mix(in srgb, var(--dashboard-accent) 12%, transparent);
+        }
+
+        .tab-anchor {
+            height: 0;
+            scroll-margin-top: 4rem;
+        }
+
+        .stTabs [data-baseweb="tab-panel"] {
+            padding-left: 0;
+            padding-right: 11.75rem;
+        }
+
+        @media (max-width: 900px) {
+            .tab-index {
+                position: sticky;
+                top: 0.5rem;
+                left: auto;
+                right: auto;
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .tab-index-label {
+                margin-right: 0.25rem;
+                margin-bottom: 0;
+            }
+
+            .tab-index a {
+                width: auto;
+            }
+
+            .stTabs [data-baseweb="tab-panel"] {
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+
         div[data-testid="stDataFrame"] {
             border: 1px solid var(--dashboard-border);
             border-radius: 0.7rem;
@@ -212,6 +313,7 @@ st.markdown(
             width: calc(100% - 24px) !important;
             max-width: calc(100% - 24px) !important;
         }
+
 
         div[data-testid="stVegaLiteChart"] .vega-embed,
         div[data-testid="stArrowVegaLiteChart"] .vega-embed {
@@ -260,6 +362,28 @@ st.markdown(
             box-shadow: none !important;
         }
 
+        [data-testid="stHorizontalBlock"] [data-testid="column"] {
+            border-left: 0 !important;
+            border-right: 0 !important;
+        }
+
+        div[data-testid="element-container"]:has(.attitude-layout-marker)
+        + div[data-testid="element-container"] [data-testid="stHorizontalBlock"] {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+
+        div[data-testid="element-container"]:has(.attitude-layout-marker)
+        + div[data-testid="element-container"] [data-testid="stHorizontalBlock"] [data-testid="stVegaLiteChart"] {
+            background: #fbfcfe;
+            border: 1px solid var(--dashboard-border) !important;
+            border-radius: 1rem !important;
+            padding: 0.75rem !important;
+            box-shadow: 0 5px 18px rgba(42, 66, 94, 0.06) !important;
+        }
+
         .stButton > button,
         div[data-baseweb="select"] > div,
         div[data-baseweb="input"] > div {
@@ -275,6 +399,21 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+
+def tab_index(tab_name, items):
+    links = "".join(
+        f'<a href="#{anchor}">{escape(label)}</a>'
+        for label, anchor in items
+    )
+    st.markdown(
+        f'<nav class="tab-index"><span class="tab-index-label">On {escape(tab_name)}</span>{links}</nav>',
+        unsafe_allow_html=True,
+    )
+
+
+def tab_anchor(anchor):
+    st.markdown(f'<div id="{anchor}" class="tab-anchor"></div>', unsafe_allow_html=True)
 
 
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -695,12 +834,12 @@ def yearly_attitude_distribution_chart(
 
     st.subheader(title)
     st.caption(
-        "Due to the limitations of the Stack Overflow survey, this is only among "
-        "respondents that selected that they used AI.",
-        help="Non-AI users were not shown this question.",
+        "AI users only; non-users were not asked this question.",
+        help="Due to the limitations of the Stack Overflow survey, this is only among "
+             "respondents that selected that they used AI."
     )
-    if not_asked_year is not None:
-        st.caption(f"Was not asked in year {not_asked_year}")
+    #if not_asked_year is not None:
+     #   st.caption(f"Was not asked in year {not_asked_year}")
     show_raw_counts = st.toggle(
         f"Show raw {title.lower()} respondent counts",
         value=False,
@@ -748,7 +887,14 @@ def yearly_attitude_distribution_chart(
                     range=ATTITUDE_COLORS_WITH_UNSURE[:len(category_order)],
                 ),
                 sort=category_order,
-                legend=alt.Legend(title="Response"),
+                legend=alt.Legend(
+                    title="Response",
+                    orient="top",
+                    direction="horizontal",
+                    columns=3,
+                    labelLimit=180,
+                    symbolSize=90,
+                ),
             ),
             tooltip=[
                 alt.Tooltip("Year:O", title="Year"),
@@ -764,7 +910,10 @@ def yearly_attitude_distribution_chart(
     )
     st.altair_chart(chart, width="stretch")
     if footer:
-        st.write(footer.replace("\n", " "))
+        st.markdown(
+            f'<p class="attitude-footer">{escape(footer.replace(chr(10), " "))}</p>',
+            unsafe_allow_html=True,
+        )
 
 
 def variable_details(frame: pd.DataFrame, column: str) -> tuple[str, str]:
@@ -876,18 +1025,23 @@ for role_source in (data, simple_devtype_result):
 ROLE_COLOR_ORDER = sorted(role_color_values)
 
 
-main_tab, compensation_tab, language_tab, ai_tab, raw_tab, graph_tab, about_tab = st.tabs([
+main_tab, compensation_tab, language_tab, ai_tab, graph_tab, about_tab = st.tabs([
     "Main Page",
     "Compensation",
     "Programming Language Adoption",
     "AI",
-    "Raw Numbers",
     "Create Graph",
     "About",
 ])
 
 
 with main_tab:
+    tab_index("Main Page", [
+        ("Overview", "main-overview"),
+        ("Roles by year", "main-respondents"),
+        ("Location by year", "main-workplaces"),
+    ])
+    tab_anchor("main-overview")
     st.header("What is changing in software development?")
     st.markdown(
         """
@@ -921,6 +1075,7 @@ with main_tab:
 
         if "Year" in data.columns:
             yearly = data["Year"].value_counts().sort_index().rename("Respondents")
+            tab_anchor("main-evidence")
             st.subheader("First, understand the evidence")
             st.caption("The number of responses changes by year, so comparisons should be read as survey patterns—not a perfectly balanced panel.")
             st.altair_chart(
@@ -953,6 +1108,7 @@ with main_tab:
         )
 
         if not simple_devtype_result.empty:
+            tab_anchor("main-respondents")
             st.subheader("Who answered the survey by year?")
             role_counts = load_simple_chart_data(
                 simple_devtype_result,
@@ -1029,6 +1185,7 @@ with main_tab:
             st.warning("Simple/simple_DevType.csv was not found, so this chart cannot be displayed.")
 
         if not simple_country_result.empty:
+            tab_anchor("main-workplaces")
             st.subheader("Where were they working by year?")
             st.caption("Consider some caution when comparing because the number of respondents vary by year.")
             country_counts = load_simple_chart_data(
@@ -1069,6 +1226,12 @@ with main_tab:
 
 
 with compensation_tab:
+    tab_index("Compensation", [
+        ("Overview", "comp-overview"),
+        ("By developer type", "comp-role"),
+        ("Model effects", "comp-model"),
+    ])
+    tab_anchor("comp-overview")
     st.subheader("Compensation")
     st.write("Explore annual compensation across survey years and developer groups.")
 
@@ -1118,6 +1281,7 @@ with compensation_tab:
                 .rename("Median compensation")
                 .reset_index()
             )
+            tab_anchor("comp-year")
             st.subheader("Median compensation by year")
             st.altair_chart(
                 dashed_point_chart(
@@ -1150,6 +1314,7 @@ with compensation_tab:
                 .agg(Respondents="size", Median="median")
                 .reset_index()
             )
+            tab_anchor("comp-role")
             st.subheader("Median compensation by developer type")
             st.caption(
                 "Developer types are multi-select. A respondent who selected multiple roles "
@@ -1251,6 +1416,7 @@ with compensation_tab:
             variable_options = sorted(base_terms["variable"].unique().tolist())
 
             if variable_options:
+                tab_anchor("comp-model")
                 st.subheader("Model-estimated compensation effects")
                 selected_model_variable = st.radio(
                     "Model variable to visualize",
@@ -1378,87 +1544,86 @@ with compensation_tab:
                     "group in each model year. Positive values indicate higher "
                     "estimated compensation; negative values indicate lower estimated compensation."
                 )
-                for row_start in range(0, len(model_year_options), 2):
-                    year_row = model_year_options[row_start:row_start + 2]
-                    chart_columns = st.columns(2)
-                    for chart_column, model_year in zip(chart_columns, year_row):
-                        role_effects = effects_by_year[model_year].copy()
-                        if order_by_group:
-                            group_rank = {
-                                group: index for index, group in enumerate(group_order)
-                            }
-                            role_effects["_plot_order"] = role_effects["Group"].map(group_rank)
-                        else:
-                            role_effects["_plot_order"] = role_effects[
-                                "Estimated effect"
-                            ].rank(method="first", ascending=False)
-                        ordered_groups = (
-                            role_effects.sort_values("_plot_order", kind="stable")["Group"]
-                            .tolist()
+                chart_columns = st.columns(2, gap="large")
+                for chart_index, model_year in enumerate(model_year_options):
+                    chart_column = chart_columns[chart_index % 2]
+                    role_effects = effects_by_year[model_year].copy()
+                    if order_by_group:
+                        group_rank = {
+                            group: index for index, group in enumerate(group_order)
+                        }
+                        role_effects["_plot_order"] = role_effects["Group"].map(group_rank)
+                    else:
+                        role_effects["_plot_order"] = role_effects[
+                            "Estimated effect"
+                        ].rank(method="first", ascending=False)
+                    ordered_groups = (
+                        role_effects.sort_values("_plot_order", kind="stable")["Group"]
+                        .tolist()
+                    )
+                    role_effects["Group"] = pd.Categorical(
+                        role_effects["Group"],
+                        categories=ordered_groups,
+                        ordered=True,
+                    )
+                    role_effects = role_effects.sort_values(
+                        "_plot_order", kind="stable"
+                    )
+                    effect_bars = (
+                        alt.Chart(role_effects)
+                        .mark_bar()
+                        .encode(
+                            y=alt.Y(
+                                "Group:O",
+                                sort=ordered_groups,
+                                title=None,
+                                axis=alt.Axis(labelLimit=260),
+                            ),
+                            x=alt.X(
+                                "Estimated effect:Q",
+                                title="Difference (%)",
+                                scale=alt.Scale(domain=effect_domain, nice=False),
+                                axis=alt.Axis(format="+.0f"),
+                            ),
+                            color=alt.condition(
+                                alt.datum["Estimated effect"] >= 0,
+                                alt.value("#D4771F"),
+                                alt.value("#3F7197"),
+                            ),
+                            tooltip=[
+                                alt.Tooltip("Group:N"),
+                                alt.Tooltip("Estimated effect:Q", title="Effect", format="+.1f"),
+                                alt.Tooltip("model_coefficient:Q", title="Model coefficient", format="+.3f"),
+                            ],
                         )
-                        role_effects["Group"] = pd.Categorical(
-                            role_effects["Group"],
-                            categories=ordered_groups,
-                            ordered=True,
+                    )
+                    effect_rule = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(
+                        color="#203047"
+                    ).encode(x="zero:Q")
+                    positive_labels = (
+                        alt.Chart(role_effects[role_effects["Estimated effect"] >= 0])
+                        .mark_text(align="left", dx=4)
+                        .encode(
+                            y=alt.Y("Group:O", sort=ordered_groups),
+                            x=alt.X("Estimated effect:Q"),
+                            text=alt.Text("Estimated effect:Q", format="+.0f"),
                         )
-                        role_effects = role_effects.sort_values(
-                            "_plot_order", kind="stable"
+                    )
+                    negative_labels = (
+                        alt.Chart(role_effects[role_effects["Estimated effect"] < 0])
+                        .mark_text(align="right", dx=-4)
+                        .encode(
+                            y=alt.Y("Group:O", sort=ordered_groups),
+                            x=alt.X("Estimated effect:Q"),
+                            text=alt.Text("Estimated effect:Q", format="+.0f"),
                         )
-                        effect_bars = (
-                            alt.Chart(role_effects)
-                            .mark_bar()
-                            .encode(
-                                y=alt.Y(
-                                    "Group:O",
-                                    sort=ordered_groups,
-                                    title=None,
-                                    axis=alt.Axis(labelLimit=260),
-                                ),
-                                x=alt.X(
-                                    "Estimated effect:Q",
-                                    title="Difference (%)",
-                                    scale=alt.Scale(domain=effect_domain, nice=False),
-                                    axis=alt.Axis(format="+.0f"),
-                                ),
-                                color=alt.condition(
-                                    alt.datum["Estimated effect"] >= 0,
-                                    alt.value("#D4771F"),
-                                    alt.value("#3F7197"),
-                                ),
-                                tooltip=[
-                                    alt.Tooltip("Group:N"),
-                                    alt.Tooltip("Estimated effect:Q", title="Effect", format="+.1f"),
-                                    alt.Tooltip("model_coefficient:Q", title="Model coefficient", format="+.3f"),
-                                ],
-                            )
+                    )
+                    with chart_column:
+                        st.altair_chart(
+                            (effect_bars + effect_rule + positive_labels + negative_labels)
+                            .properties(title=str(model_year), height=max(350, 28 * len(role_effects))),
+                            width='stretch',
                         )
-                        effect_rule = alt.Chart(pd.DataFrame({"zero": [0]})).mark_rule(
-                            color="#203047"
-                        ).encode(x="zero:Q")
-                        positive_labels = (
-                            alt.Chart(role_effects[role_effects["Estimated effect"] >= 0])
-                            .mark_text(align="left", dx=4)
-                            .encode(
-                                y=alt.Y("Group:O", sort=ordered_groups),
-                                x=alt.X("Estimated effect:Q"),
-                                text=alt.Text("Estimated effect:Q", format="+.0f"),
-                            )
-                        )
-                        negative_labels = (
-                            alt.Chart(role_effects[role_effects["Estimated effect"] < 0])
-                            .mark_text(align="right", dx=-4)
-                            .encode(
-                                y=alt.Y("Group:O", sort=ordered_groups),
-                                x=alt.X("Estimated effect:Q"),
-                                text=alt.Text("Estimated effect:Q", format="+.0f"),
-                            )
-                        )
-                        with chart_column:
-                            st.altair_chart(
-                                (effect_bars + effect_rule + positive_labels + negative_labels)
-                                .properties(title=str(model_year), height=max(350, 28 * len(role_effects))),
-                                width='stretch',
-                            )
 
                 model_variable_explanations = {
                     "Age": (
@@ -1562,6 +1727,12 @@ with compensation_tab:
 
 
 with language_tab:
+    tab_index("Programming Language Adoption", [
+        ("Overview", "lang-overview"),
+        ("Custom by year", "lang-adoption"),
+        ("Model effects", "lang-model"),
+    ])
+    tab_anchor("lang-overview")
     st.subheader("Programming Language Adoption")
     st.write("See which programming languages developers reported working with.")
 
@@ -1694,6 +1865,7 @@ with language_tab:
                 for language in ["JavaScript", "HTML/CSS", "Python", "Java", "C++", "C"]
                 if language in top_languages.index
             ]
+            tab_anchor("lang-adoption")
             selected_languages = st.multiselect(
                 "Compare languages over time",
                 top_languages.index.tolist(),
@@ -1766,6 +1938,7 @@ with language_tab:
             modeled_languages["AI group"] = modeled_languages["AISelect"].map(
                 {0: "Does not use AI", 1: "Uses AI"}
             )
+            tab_anchor("lang-model")
             st.subheader("Model-estimated language probability by AI group")
             language_options = sorted(modeled_languages["Language"].dropna().unique().tolist())
             selected_model_languages = st.multiselect(
@@ -1835,6 +2008,13 @@ with language_tab:
 
 
 with ai_tab:
+    tab_index("AI", [
+        ("Overview", "ai-overview"),
+        ("Adoption & Attitudes", "ai-adoption"),
+        ("Attitudes by Variable", "ai-attitudes"),
+        ("Model effects", "ai-adoption-model"),
+    ])
+    tab_anchor("ai-overview")
     st.subheader("AI")
     st.write("Explore AI adoption and developer sentiment in the survey responses.")
 
@@ -1864,6 +2044,7 @@ with ai_tab:
 
         if "Year" in descriptive_ai_data.columns:
             adoption_by_year = proportion_summary(descriptive_ai_data, "Year", "AI adopted")
+            tab_anchor("ai-adoption")
             st.subheader("AI adoption may have reached its realistic limit")
             adoption_chart = dashed_point_chart(
                 adoption_by_year.set_index("Year")[["Percent"]],
@@ -1882,56 +2063,65 @@ with ai_tab:
                 "means that fewer developers remain who have not yet adopted AI tools."
             )
 
-        yearly_attitude_distribution_chart(
-            descriptive_ai_data.assign(
-                AISent=lambda frame: frame["AISent"].astype(str).replace(SENTIMENT_MAP)
-            )
-            if "AISent" in descriptive_ai_data.columns
-            else descriptive_ai_data,
-            "AISent",
-            SENTIMENT_ORDER,
-            "AI sentiment distribution by year",
-            "sentiment_show_raw_counts",
-            footer=(
-                "Between 2023 and 2025, inclusive, favorability towards AI generally declined. "
-                "In 2026, favorability increased noticeably. It is also the only year in which it rose compared with the previous year. "
-                "Sadly, it is difficult to find what about AI could have potentially caused this sudden surge difference since there are "
-                "only three comparable AI related explanatory questions that span across multiple years. "
-                "Even more so, the AI accuracy question does not have a 2026 comparable equivalent, and AIComplex does not have a 2023 comparable equivalent."
-            ),
-        )
-        yearly_attitude_distribution_chart(
-            descriptive_ai_data,
-            "AIAcc",
-            ATTITUDE_RESULT_FILES["AI accuracy"]["Age"][1],
-            "AI accuracy distribution by year",
-            "accuracy_show_raw_counts",
-            not_asked_year=2026,
-            footer=(
-                "AI accuracy can be compared across 2023–2025, but the question was not asked in 2026. "
-                "Trust was relatively stable in 2023 and 2024 at roughly 42–43%, while distrust increased "
-                "from about 27% to 30%. In 2025, the pattern shifted more noticeably: trust fell to about "
-                "33% while distrust rose to roughly 46%. More interstingly, in 2025 respondents became considerably more skeptical of "
-                "AI accuracy in 2025. There was more than double of an increase of \"Highly distrust\" from 2024 (7.9%) to 2025 (19.6%). This finding is also corrobated by the jump in \"Very unfavorable\" "
-                "in the year 2025 for AI Sentiment"
-            ),
-        )
-        yearly_attitude_distribution_chart(
-            descriptive_ai_data,
-            "AIComplex",
-            ATTITUDE_RESULT_FILES["AI complexity"]["Age"][1],
-            "AI complexity distribution by year",
-            "complexity_show_raw_counts",
-            not_asked_year=2023,
-            footer=(
-                "AI complexity can be compared across 2024–2026, but the question was not asked in 2023. "
-                "Positive assessments fell from about 36% in 2024 to 30% in 2025, while negative assessments "
-                "also fell from roughly 64% to 54% as more respondents moved toward neutral or uncertain views. "
-                "In 2026, positive assessments rose sharply to about 55% and negative assessments declined to "
-                "around 38%, suggesting a substantial rebound in confidence about AI handling complex tasks. "
-                "These are reported perceptions, not a direct benchmark of AI capability."
-            ),
-        )
+        st.divider()
+        attitude_views = [
+            {
+                "frame": (
+                    descriptive_ai_data.assign(
+                        AISent=lambda frame: frame["AISent"].astype(str).replace(SENTIMENT_MAP)
+                    )
+                    if "AISent" in descriptive_ai_data.columns
+                    else descriptive_ai_data
+                ),
+                "value_column": "AISent",
+                "category_order": SENTIMENT_ORDER,
+                "title": "AI sentiment distribution by year",
+                "toggle_key": "sentiment_show_raw_counts",
+                "footer": (
+                    "Between 2023 and 2025, inclusive, favorability towards AI generally declined. "
+                    "In 2026, favorability increased noticeably. It is also the only year in which it rose compared with the previous year. "
+                    "Sadly, it is difficult to find what about AI could have potentially caused this sudden surge difference since there are "
+                    "only three comparable AI related explanatory questions that span across multiple years. "
+                    "Even more so, the AI accuracy question does not have a 2026 comparable equivalent, and AIComplex does not have a 2023 comparable equivalent."
+                ),
+            },
+            {
+                "frame": descriptive_ai_data,
+                "value_column": "AIAcc",
+                "category_order": ATTITUDE_RESULT_FILES["AI accuracy"]["Age"][1],
+                "title": "AI accuracy distribution by year",
+                "toggle_key": "accuracy_show_raw_counts",
+                "not_asked_year": 2026,
+                "footer": (
+                    "AI accuracy can be compared across 2023–2025, but the question was not asked in 2026. "
+                    "Trust was relatively stable in 2023 and 2024 at roughly 42–43%, while distrust increased "
+                    "from about 27% to 30%. In 2025, the pattern shifted more noticeably: trust fell to about "
+                    "33% while distrust rose to roughly 46%. More interstingly, in 2025 respondents became considerably more skeptical of "
+                    "AI accuracy in 2025. There was more than double of an increase of \"Highly distrust\" from 2024 (7.9%) to 2025 (19.6%). This finding is also corrobated by the jump in \"Very unfavorable\" "
+                    "in the year 2025 for AI Sentiment"
+                ),
+            },
+            {
+                "frame": descriptive_ai_data,
+                "value_column": "AIComplex",
+                "category_order": ATTITUDE_RESULT_FILES["AI complexity"]["Age"][1],
+                "title": "AI complexity distribution by year",
+                "toggle_key": "complexity_show_raw_counts",
+                "not_asked_year": 2023,
+                "footer": (
+                    "AI complexity can be compared across 2024–2026, but the question was not asked in 2023. "
+                    "Positive assessments fell from about 36% in 2024 to 30% in 2025, while negative assessments "
+                    "also fell from roughly 64% to 54% as more respondents moved toward neutral or uncertain views. "
+                    "In 2026, positive assessments rose sharply to about 55% and negative assessments declined to "
+                    "around 38%, suggesting a substantial rebound in confidence about AI handling complex tasks. "
+                    "These are reported perceptions, not a direct benchmark of AI capability."
+                ),
+            },
+        ]
+        st.markdown('<span class="attitude-layout-marker"></span>', unsafe_allow_html=True)
+        for attitude_view, attitude_column in zip(attitude_views, st.columns(3, gap="large")):
+            with attitude_column:
+                yearly_attitude_distribution_chart(**attitude_view)
 
         available_attitudes = [
             label for label, comparisons in attitude_results.items()
@@ -1939,6 +2129,7 @@ with ai_tab:
         ]
         if available_attitudes:
             st.divider()
+            tab_anchor("ai-attitudes")
             st.subheader("AI attitudes by comparison group")
             attitude_measure = st.selectbox("Attitude measure", available_attitudes)
             available_comparisons = [
@@ -2053,13 +2244,13 @@ with ai_tab:
             or not ai_sentiment_model_result.empty
         ):
             st.divider()
-            st.info(
-                "The model results below are the saved outputs from ai_analysis.py. "
-                "Attitude results are conditional on respondents who selected that they use AI. "
-                "The model's adoption analysis covers 2023–2026."
-            )
+
+        model_columns = st.columns(2, gap="large")
+        adoption_column, sentiment_column = model_columns
+        adoption_column.__enter__()
 
         if not ai_adoption_result.empty:
+            tab_anchor("ai-adoption-model")
             st.subheader("Model-estimated AI adoption effects")
             adoption_terms = ai_adoption_result.copy()
             adoption_terms["coefficient"] = pd.to_numeric(
@@ -2274,7 +2465,10 @@ with ai_tab:
                         "The selected variable has no non-reference effects available to interpret; the reference "
                         "group is represented by an odds ratio of 1.00."
                     )
-                st.write(adoption_explanation)
+                st.markdown(
+                    f'<p class="model-explanation">{escape(adoption_explanation)}</p>',
+                    unsafe_allow_html=True,
+                )
                 adoption_numeric_terms = adoption_terms[
                     adoption_terms["term"].isin(["Year", "WorkExp"])
                 ].copy()
@@ -2310,7 +2504,11 @@ with ai_tab:
                                 unsafe_allow_html=True,
                             )
 
+        adoption_column.__exit__(None, None, None)
+        sentiment_column.__enter__()
+
         if not ai_sentiment_model_result.empty:
+            tab_anchor("ai-sentiment-model")
             st.subheader("Model-estimated AI sentiment effects")
             sentiment_terms = ai_sentiment_model_result.copy()
             sentiment_terms["odds_ratio"] = pd.to_numeric(
@@ -2474,14 +2672,14 @@ with ai_tab:
                     if selected_sentiment_variable == "Age":
                         sentiment_explanation = (
                             "It is important to note that this model is inherently limited since AI sentiment was asked only to AI users. "
-                            "These results are done on a dataset of ONLY AI users.  \n\n"
+                            "These results are done on a dataset of ONLY AI users. "
                             f"The Age chart shows a generally higher modeled likelihood of selecting more "
                             f"favorable sentiment among older groups: {clean_label(str(highest_sentiment_group))} "
                             f"has the largest odds ratio ({highest_sentiment_odds:.2f}), while "
                             f"{clean_label(str(lowest_sentiment_group))} has the smallest ({lowest_sentiment_odds:.2f}). "
                             "There is a clear trend of when considering only AI users, the older someone is the more the model "
                             "believes they will favorably see AI. However, given the adoption numbers, this result is incredibly "
-                            "misleading due to the limiation of non-AI users not being included. It may be a fair assumption that those who said Prefer not to say "
+                            "misleading due to the limitation of non-AI users not being included. It may be a fair assumption that those who said Prefer not to say "
                             "more heavily unfavored AI due to privacy concerns. However, that is just an assumption."
                         )
                     else:
@@ -2496,7 +2694,7 @@ with ai_tab:
                         )
                         sentiment_explanation = (
                             "It is important to note that this model is inherently limited since AI sentiment was asked only to AI users. "
-                            "These results are done on a dataset of ONLY AI users.  \n\n"
+                            "These results are done on a dataset of ONLY AI users. "
                             f"The DevType chart does not show one consistent direction across roles: "
                             f"{clean_label(str(highest_sentiment_group))} has the largest odds ratio "
                             f"({highest_sentiment_odds:.2f}), while {clean_label(str(lowest_sentiment_group))} "
@@ -2509,7 +2707,11 @@ with ai_tab:
                         "The selected variable has no non-reference effects available to interpret; "
                         "the reference group is represented by an odds ratio of 1.00."
                     )
-                st.write(sentiment_explanation)
+                st.markdown(
+                    f'<p class="model-explanation sentiment-model-explanation" '
+                    f'style="width:100%;max-width:none;">{escape(sentiment_explanation)}</p>',
+                    unsafe_allow_html=True,
+                )
                 sentiment_numeric_terms = sentiment_terms[
                     sentiment_terms["term"].isin(["Year", "WorkExp"])
                 ].copy()
@@ -2546,52 +2748,14 @@ with ai_tab:
                                 unsafe_allow_html=True,
                             )
 
-with raw_tab:
-    st.subheader("Raw Numbers")
-    st.write("Filter the survey responses and inspect the underlying values directly.")
-
-    if data.empty:
-        st.info("Load a CSV from the sidebar to view raw numbers.")
-    else:
-        filtered = data.copy()
-        st.subheader("What does a variable mean?")
-        variable_column = st.selectbox(
-            "Select a variable",
-            data.columns.tolist(),
-            format_func=clean_label,
-        )
-        meaning, selections = variable_details(data, variable_column)
-        st.write(f"**Meaning:** {meaning}")
-        st.write(f"**Possible selections:** {selections}")
-
-        filter_columns = [column for column in ["Year", "Country", "DevType", "AISelect"] if column in data.columns]
-        with st.expander("Filters", expanded=True):
-            filter_columns_selected = st.multiselect(
-                "Choose fields to filter", filter_columns, default=["Year"] if "Year" in filter_columns else []
-            )
-            for column in filter_columns_selected:
-                options = sorted(filtered[column].dropna().astype(str).unique().tolist())
-                if column == "Year" and options:
-                    selected = st.multiselect(clean_label(column), options, default=options)
-                else:
-                    selected = st.multiselect(
-                        clean_label(column), options, default=options[:10],
-                        help="Leave blank to show all values.",
-                    )
-                if selected:
-                    filtered = filtered[filtered[column].astype(str).isin(selected)]
-
-        st.write(f"Showing **{len(filtered):,}** of **{len(data):,}** responses")
-        st.dataframe(filtered, width='stretch', height=520, hide_index=True)
-        st.download_button(
-            "Download filtered CSV",
-            filtered.to_csv(index=False).encode("utf-8"),
-            file_name="stackoverflow_filtered.csv",
-            mime="text/csv",
-        )
-
+        sentiment_column.__exit__(None, None, None)
 
 with graph_tab:
+    tab_index("Create Graph", [
+        ("Overview", "graph-overview"),
+        ("Generated graph", "graph-output"),
+    ])
+    tab_anchor("graph-overview")
     st.subheader("Create Graph")
     st.write("Choose a field, summarize it, and compare the result across survey responses.")
 
@@ -2600,6 +2764,7 @@ with graph_tab:
     else:
         columns = data.columns.tolist()
         numeric_columns = data.select_dtypes(include="number").columns.tolist()
+        tab_anchor("graph-controls")
         graph_form = st.form("create_graph_form")
         include_graph_na = graph_form.toggle(
             "Include N/A",
@@ -2978,6 +3143,7 @@ with graph_tab:
             )
             st.altair_chart(legend_chart, width='stretch')
 
+            tab_anchor("graph-output")
             if split_by != "None":
                 for row_start in range(0, len(split_values), 2):
                     row_columns = st.columns(2)
@@ -2996,6 +3162,11 @@ with graph_tab:
 
 
 with about_tab:
+    tab_index("About", [
+        ("Overview", "about-overview"),
+        ("Raw Numbers", "raw-overview"),
+    ])
+    tab_anchor("about-overview")
     st.header("About this dashboard")
     st.markdown(
         """
@@ -3005,50 +3176,101 @@ with about_tab:
 
         **What is included**
 
-        The Main Page summarizes respondent counts and compares developer types,
-        countries, and languages by survey year. The Compensation tab includes
-        inflation-adjusted annual compensation, compensation by year and role, and
+        The Main Page summarizes respondent counts and compares developer roles, countries, and programming languages across survey years. 
+        It introduces the Stack Overflow survey data and provides context for interpreting the displayed trends and what to consider when
+        reading the results found later in the dashboard.
+        
+        The Compensation tab includes inflation-adjusted annual compensation, compensation by year and role, and
         model-estimated effects by age, developer type, education, and organization
-        size. The Programming Language Adoption tab provides yearly language trends
-        and a customizable language comparison. The AI tab includes adoption and
-        sentiment distributions, model-estimated AI adoption effects, and an
-        ordinal model for AI sentiment. Raw Numbers and Create Graph provide direct
-        inspection and custom summaries of the loaded survey data.
+        size. 
+        
+        The Programming Language Adoption tab provides yearly language trends
+        and a customizable language comparison. It also gives a model indicator on which languages are more likely to use AI relative to other languages.
+        
+        The AI tab includes adoption and
+        atittudes about AI distributions, with a custom attitudes by variable section that anyone can put their interptation on, model-estimated AI adoption effects, and an
+        ordinal model for AI sentiment. 
+        
+        Create Graph provide direct inspection and custom summaries of the loaded survey data which allows for any user to take any variable and convenintly graph it among those of a particular group.
+
+        <div id="about-models" class="tab-anchor"></div>
 
         **How to interpret the models**
 
         Odds ratios above 1 indicate higher modeled odds relative to the reference
-        group; odds ratios below 1 indicate lower modeled odds. Categorical model
-        charts include a reference group at 1.00. Numeric effects describe the
-        modeled change associated with a one-unit increase in a numeric variable.
-        P-values and confidence intervals describe statistical uncertainty, not the
-        practical importance of an effect. These models estimate associations and do
-        not establish causation.
+        group; odds ratios below 1 indicate lower modeled odds. 
+        
+        Categorical model charts include a reference group at 1.00. 
+        
+        Numeric effects describe the modeled change associated with a one-unit 
+        increase in a numeric variable. P-values and confidence intervals describe 
+        statistical uncertainty, not the practical importance of an effect. 
+        
+        These models estimate associations and do not establish causation.
 
-        The AI adoption model uses numeric Year and WorkExp plus categorical Age and
-        DevType. The AI sentiment model uses the same variables, but is estimated
-        only among respondents classified as AI users because the sentiment questions
-        were not asked of non-users. Sentiment responses are ordered from less
-        favorable to more favorable, so positive model effects indicate greater odds
-        of selecting a more favorable response.
+        <div id="about-trends" class="tab-anchor"></div>
 
         **How to interpret the survey trends**
 
         Percentages describe the respondents available in each survey year, not a
-        perfectly balanced panel or the entire global developer population. Developer
-        type and language questions can be multi-select, so category percentages may
-        add to more than 100%. Compensation is self-reported and affected by
-        currency conversion, inflation adjustments, missingness, outliers, country
-        mix, and role mix.
+        perfectly balanced panel or the entire global developer population. Compensation 
+        is self-reported and affected by currency conversion, inflation adjustments (Model 
+        takes into account inflated compensation), missingness, outliers, country
+        mix (Not relevant to the compensation model), and role mix.
 
-        Survey participation changes substantially over time, especially after 2023.
-        AI accuracy is comparable only across 2023–2025 because it was not asked in
-        2026; AI complexity is comparable only across 2024–2026 because it was not
-        asked in 2023. Changes in wording, response options, and AISelect formats
+        Survey participation changes substantially over time not only in the total
+        number of responses but also Changes in wording, response options, and AISelect formats
         can also affect comparisons. Confidence intervals and model results should
         therefore be read as evidence about these survey samples, not definitive
         claims about all developers or all AI tools.
-        """
+        """,
+        unsafe_allow_html=True,
     )
-    st.caption(f"Current data source: {source_label}")
+
+    tab_anchor("raw-overview")
+    st.subheader("Raw Numbers")
+    st.write("Filter the survey responses and inspect the underlying values directly.")
+
+    if data.empty:
+        st.info("Load a CSV from the sidebar to view raw numbers.")
+    else:
+        filtered = data.copy()
+        tab_anchor("raw-variable")
+        st.subheader("What does a variable mean?")
+        st.caption(f"Data source: {source_label}")
+        variable_column = st.selectbox(
+            "Select a variable",
+            data.columns.tolist(),
+            format_func=clean_label,
+        )
+        meaning, selections = variable_details(data, variable_column)
+        st.write(f"**Meaning:** {meaning}")
+        st.write(f"**Possible selections:** {selections}")
+
+        filter_columns = [column for column in ["Year", "Country", "DevType", "AISelect"] if column in data.columns]
+        with st.expander("Filters", expanded=True):
+            filter_columns_selected = st.multiselect(
+                "Choose fields to filter", filter_columns, default=["Year"] if "Year" in filter_columns else []
+            )
+            for column in filter_columns_selected:
+                options = sorted(filtered[column].dropna().astype(str).unique().tolist())
+                if column == "Year" and options:
+                    selected = st.multiselect(clean_label(column), options, default=options)
+                else:
+                    selected = st.multiselect(
+                        clean_label(column), options, default=options[:10],
+                        help="Leave blank to show all values.",
+                    )
+                if selected:
+                    filtered = filtered[filtered[column].astype(str).isin(selected)]
+
+        st.write(f"Showing **{len(filtered):,}** of **{len(data):,}** responses")
+        tab_anchor("raw-data")
+        st.dataframe(filtered, width='stretch', height=520, hide_index=True)
+        st.download_button(
+            "Download filtered CSV",
+            filtered.to_csv(index=False).encode("utf-8"),
+            file_name="stackoverflow_filtered.csv",
+            mime="text/csv",
+        )
 
