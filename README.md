@@ -9,7 +9,8 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 ## StackOverflow-Yearly-Analysis-Dashboard
-This dashboard analyzes yearly data for StackOverflow in 3 main parts. Those 3 parts are developer compensation, language differences, and AI. The dashboard is created using Streamlit.
+This dashboard analyzes yearly data for StackOverflow in 3 main parts. Those 3 parts are developer compensation, language differences, and AI. The dashboard is created using Streamlit and hosted on the Streamlit Community Cloud.
+https://stackoverflowyearlydashboard.streamlit.app/
 
 ## Data layout
 
