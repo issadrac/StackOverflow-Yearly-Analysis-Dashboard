@@ -1,0 +1,3 @@
+outcome,predictor,measure,value,n
+AISelect,Age,Cramer's V,0.030574543978594406,23180
+AISelect,DevType,Cramer's V,0.1019675326287159,23180
