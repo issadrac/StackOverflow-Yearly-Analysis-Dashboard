@@ -396,6 +396,11 @@ st.markdown(
             border-radius: 0.55rem;
         }
 
+        .stButton > button {
+            min-width: 7rem;
+            white-space: nowrap;
+        }
+
         .stAlert {
             border-radius: 0.7rem;
         }
@@ -434,6 +439,7 @@ COMPENSATION_MODEL_RESULT = (
     / "compensation_model_coefficients.csv"
 )
 LANGUAGE_RESULT = PROJECT_DIR / "data" / "summaries" / "All_Language_Percents_DF.csv"
+LANGUAGE_USE_BY_X_DIR = PROJECT_DIR / "data" / "language_use_by_X"
 
 VARIABLE_INFO = {
     "Year": ("Survey year of the response.", False),
@@ -563,6 +569,55 @@ def load_optional_csv(path: str, modified_time: float | None = None) -> pd.DataF
 def load_simple_csv(path: Path) -> pd.DataFrame:
     """Load a Simple result and refresh it when the file is regenerated."""
     return load_optional_csv(str(path), path.stat().st_mtime)
+
+
+LANGUAGE_USE_COMPARISON_LABELS = {
+    "Age": "Age",
+    "AIAcc": "AI accuracy",
+    "AIComplex": "AI complexity",
+    "AISelect": "AI use",
+    "AISent": "AI sentiment",
+    "DevType": "Developer type",
+    "EdLevel": "Education level",
+    "LanguageHaveWorkedWith": "Programming language",
+    "OrgSize": "Organization size",
+}
+
+
+def load_language_use_by_x() -> dict[str, pd.DataFrame]:
+    """Load language-by-comparison matrices prepared for the heatmap."""
+    if not LANGUAGE_USE_BY_X_DIR.exists():
+        return {}
+
+    results = {}
+    for path in sorted(LANGUAGE_USE_BY_X_DIR.glob("language_use_by_*.csv")):
+        comparison = path.stem.removeprefix("language_use_by_")
+        frame = load_simple_csv(path).copy()
+        if frame.empty:
+            continue
+        year_column = "Year" if "Year" in frame.columns else None
+        group_candidates = [column for column in frame.columns if column != year_column]
+        if not group_candidates:
+            continue
+        group_column = group_candidates[0]
+        frame = frame.rename(columns={group_column: "Group"})
+        if year_column is not None:
+            frame["Year"] = pd.to_numeric(frame["Year"], errors="coerce")
+        frame["Group"] = frame["Group"].fillna(MISSING_LABEL).astype(str).str.strip()
+        frame = frame.loc[:, ~frame.columns.duplicated()]
+        id_columns = ["Group"] + (["Year"] if year_column is not None else [])
+        language_columns = [column for column in frame.columns if column not in id_columns]
+        for column in language_columns:
+            frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        long_frame = frame.melt(
+            id_vars=id_columns,
+            value_vars=language_columns,
+            var_name="Language",
+            value_name="Percentage",
+        ).dropna(subset=["Percentage"])
+        if not long_frame.empty:
+            results[comparison] = long_frame
+    return results
 
 
 def build_cross_attitude_frame(
@@ -1013,6 +1068,7 @@ simple_language_result = (
     if (SIMPLE_DIR / "simple_LanguageHaveWorkedWith.csv").exists()
     else pd.DataFrame()
 )
+language_use_by_x_results = load_language_use_by_x()
 
 role_color_values = set()
 for role_source in (data, simple_devtype_result):
@@ -1419,17 +1475,27 @@ with compensation_tab:
                 subset=["interaction_variable", "interaction_group"]
             )
             variable_options = sorted(base_terms["variable"].unique().tolist())
-
+            
             if variable_options:
                 tab_anchor("comp-model")
                 st.subheader("Model-estimated compensation effects")
+                #formula_column, selector_column = st.columns([1.25, 1])
+                st.write("OLS model formula:")
+                st.latex(
+                        r"""\begin{aligned}
+                        ConvertedCompYearlyInflation {}&= Age + DevType + Edlevel \\& + WorkExp + OrgSize \\& + AISelect + Year
+                                                     \\&+ Year \times Age + Year \times DevType \\& + Year \times Edlevel + Year \times WorkExp
+                                                     \\&+ Year \times OrgSize + Year \times AISelect
+                        \end{aligned}"""
+                    )
+                    
                 selected_model_variable = st.radio(
-                    "Model variable to visualize",
-                    variable_options,
-                    format_func=clean_label,
-                    horizontal=True,
-                    key="model_variable_to_visualize",
-                )
+                        "   \nModel variable to visualize",
+                        variable_options,
+                        format_func=clean_label,
+                        horizontal=True,
+                        key="model_variable_to_visualize",
+                    )
                 role_coefficients = base_terms[
                     base_terms["variable"] == selected_model_variable
                 ].copy()
@@ -1736,6 +1802,7 @@ with language_tab:
         ("Overview", "lang-overview"),
         ("Custom by year", "lang-adoption"),
         ("Model effects", "lang-model"),
+        ("By comparison group", "lang-comparison"),
     ])
     tab_anchor("lang-overview")
     st.subheader("Programming Language Adoption")
@@ -2011,6 +2078,214 @@ with language_tab:
                     "is within Python, JavaScript, HTML/CSS which would be categorized all as high-level languages."
                 )
 
+        if language_use_by_x_results:
+            st.divider()
+            tab_anchor("lang-comparison")
+            st.subheader("Language use by comparison group")
+            st.caption(
+                "Each cell shows the percentage of respondents using that language who belong to the selected comparison group. "
+                "Because respondents can select multiple languages, percentages across languages are not expected to sum to 100%.")
+            st.write("Read each cell by matching a comparison group with a language. The value is the percentage of that language's users who belong to that group. Use Overall as the baseline: if a group represents 10% of all respondents and also represents 10% of a language's users, that language's users are proportionally distributed across the group. If the same 10% group represents 40% of that language's users, the group is overrepresented by roughly four times its overall share, suggesting a meaningful association with that language. This does not establish causation or mean that 40% of the group uses that language."
+)
+            language_use_comparisons = [
+                comparison for comparison in LANGUAGE_USE_COMPARISON_LABELS
+                if comparison in language_use_by_x_results
+            ]
+            comparison_key = st.selectbox(
+                "Compare language use by",
+                language_use_comparisons,
+                index=(
+                    language_use_comparisons.index("LanguageHaveWorkedWith")
+                    if "LanguageHaveWorkedWith" in language_use_comparisons
+                    else 0
+                ),
+                format_func=lambda value: LANGUAGE_USE_COMPARISON_LABELS.get(value, clean_label(value)),
+                key="language_use_heatmap_comparison_v2",
+            )
+            heatmap_source = language_use_by_x_results[comparison_key].copy()
+            if "Year" in heatmap_source.columns:
+                heatmap_years = sorted(
+                    heatmap_source["Year"].dropna().astype(int).unique().tolist()
+                )
+                selected_heatmap_years = st.multiselect(
+                    "Survey years to display",
+                    heatmap_years,
+                    default=heatmap_years,
+                    key=f"language_use_heatmap_years_{comparison_key}",
+                )
+                heatmap_source = heatmap_source[
+                    heatmap_source["Year"].isin(selected_heatmap_years)
+                ].copy()
+            heatmap_languages = heatmap_source["Language"].drop_duplicates().tolist()
+            if "Overall" in heatmap_languages:
+                heatmap_languages = [
+                    language for language in heatmap_languages if language != "Overall"
+                ] + ["Overall"]
+            show_overall = True
+            if "Overall" in heatmap_languages:
+                show_overall = st.toggle(
+                    "Show overall",
+                    value=True,
+                    help="Overall represents the comparison group's share of all respondents, regardless of language.",
+                    key=f"language_use_heatmap_overall_{comparison_key}",
+                )
+            language_options = [
+                language for language in heatmap_languages
+                if language != "Overall" or show_overall
+            ]
+            default_heatmap_languages = [
+                language for language in [
+                    "C",
+                    "C#",
+                    "C++",
+                    "Python",
+                    "Java",
+                    "R",
+                    "Go",
+                    "JavaScript",
+                    "HTML/CSS",
+                ]
+                if language in language_options
+            ]
+            if show_overall and "Overall" in language_options:
+                default_heatmap_languages.append("Overall")
+            selected_heatmap_languages = st.multiselect(
+                "Languages to display",
+                language_options,
+                default=default_heatmap_languages, # or language_options
+                key=f"language_use_heatmap_languages_{comparison_key}_{show_overall}",
+            )
+            heatmap_groups = heatmap_source["Group"].drop_duplicates().tolist()
+            if comparison_key == "LanguageHaveWorkedWith":
+                default_heatmap_groups = [
+                    group for group in default_heatmap_languages
+                    if group != "Overall" and group in heatmap_groups
+                ]
+            else:
+                default_heatmap_groups = heatmap_groups
+            selected_heatmap_groups = st.multiselect(
+                f"{comparison_key} comparison groups to display",
+                heatmap_groups,
+                default=default_heatmap_groups,
+                key=f"language_use_heatmap_groups_{comparison_key}_v2",
+            )
+            if not selected_heatmap_languages or not selected_heatmap_groups:
+                st.info("Select at least one language and one comparison group to display the heatmap.")
+            else:
+                heatmap_data = heatmap_source[
+                    heatmap_source["Language"].isin(selected_heatmap_languages)
+                    & heatmap_source["Group"].isin(selected_heatmap_groups)
+                ].copy()
+                language_order = [
+                    language for language in heatmap_languages
+                    if language in selected_heatmap_languages
+                ]
+                group_order = [
+                    group for group in heatmap_groups
+                    if group in selected_heatmap_groups
+                ]
+                heatmap_data["Language"] = pd.Categorical(
+                    heatmap_data["Language"], categories=language_order, ordered=True
+                )
+                heatmap_data["Group"] = pd.Categorical(
+                    heatmap_data["Group"], categories=group_order, ordered=True
+                )
+                heatmap_data = heatmap_data.sort_values(["Group", "Language"])
+                _, legend_column = st.columns([7, 3])
+                with legend_column:
+                    st.markdown(
+                        """
+                        <div style="font-size:0.85rem;color:#425466;text-align:center;">
+                            <div style="margin-bottom:0.25rem;">Share (%)</div>
+                            <div style="height:1.15rem;border-radius:0.25rem;background:linear-gradient(90deg,#deebf7,#9ecae1,#3182bd,#08519c);"></div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.7rem;">
+                                <span>0</span><span>50</span><span>100</span>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                years_to_render = (
+                    selected_heatmap_years
+                    if "Year" in heatmap_data.columns
+                    else [None]
+                )
+                chart_columns = st.columns(4)
+                for year_index, year in enumerate(years_to_render):
+                    year_heatmap_data = heatmap_data if year is None else heatmap_data[
+                        heatmap_data["Year"].eq(year)
+                    ]
+                    heatmap_rects = alt.Chart(year_heatmap_data).mark_rect().encode(
+                        x=alt.X(
+                            "Language:N",
+                            sort=language_order,
+                            title="Language",
+                            axis=alt.Axis(
+                                labelAngle=-45,
+                                labelLimit=500,
+                                labelOverlap=False,
+                                labelSeparation=4,
+                                labelFontSize=12,
+                            ),
+                        ),
+                        y=alt.Y(
+                            "Group:N",
+                            sort=group_order,
+                            title=None,
+                        ),
+                        color=alt.Color(
+                            "Percentage:Q",
+                            title="Share (%)",
+                            scale=alt.Scale(scheme="blues", domain=[0, 100]),
+                            legend=None,
+                        ),
+                        tooltip=[
+                            alt.Tooltip("Group:N", title="Group"),
+                            alt.Tooltip("Language:N", title="Language"),
+                            alt.Tooltip("Percentage:Q", title="Share (%)", format=".1f"),
+                        ],
+                    )
+                    heatmap_text = alt.Chart(year_heatmap_data).mark_text(fontSize=11).encode(
+                        x=alt.X("Language:N", sort=language_order),
+                        y=alt.Y("Group:N", sort=group_order),
+                        text=alt.Text("Percentage:Q", format=".1f"),
+                        color=alt.condition(
+                            alt.datum.Percentage >= 50,
+                            alt.value("white"),
+                            alt.value("#203047"),
+                        ),
+                    )
+                    heatmap_chart = (heatmap_rects + heatmap_text).properties(
+                        title=str(year) if year is not None else None,
+                        height=max(420, 34 * len(group_order)),
+                    )
+                    with chart_columns[year_index % 4]:
+                        st.altair_chart(heatmap_chart, width="stretch")
+                if comparison_key == "Age":
+                    st.markdown(
+                    "Across multiple years C is overreprestented among 18-24 year olds by around 2x and significantly or slightly under represented in 25-34. If this was career based, this difference should be somewhat similar. I believe this disrepancy is because 18-24 year olds are more likely to use C in college but it is not actually common enough in the industry to be used as much as those in college.")
+                if comparison_key == "LanguageHaveWorkedWith":
+                    st.markdown(
+                    "Language overlap is directional rather than evenly distributed. "
+                    "Python appears to function as a cross-language hub: among Python users, "
+                    "overlap with C increased from about 61% in 2019 to 76% in 2026, while "
+                    "overlap with C++ rose from about 58% to 74%. Overlap with JavaScript "
+                    "and TypeScript also increased, this suggests that Python users increasingly "
+                    "report working across several major language ecosystems.   \nMore interestingly is the assymetry of Python and R users. "
+                    "Across the years the assymetry has typically grown. For most years, over 80% of R users also reported using Python, "
+                    "while only about 5.4-10.6% of Python users reported using R. This suggests that R users are often part of a broader "
+                    "Python using population, realistically for data science purposes. However, R users appears to majorally need to use "
+                    "Python whereas Python users does not have to use R for their purposes. Though, it is important to note that these are "
+                    "associations within the survey sample, not evidence that using one language causes developers to adopt another.")
+                AIRelatedQuestions = ""
+                if comparison_key  in (["AISelect", "AIAcc", "AIComplex", "AISent"]):
+                    AIRelatedQuestions += "2019-2022 did not have any questions regarding anything about AI. "
+                    if comparison_key == "AIAcc":
+                         AIRelatedQuestions += "AI accuracy was not asked about in 2026. "
+                    if comparison_key == "AIComplex":
+                        AIRelatedQuestions += "AI complexity was not asked about in 2023. "
+                    st.markdown(AIRelatedQuestions)
+
 
 with ai_tab:
     tab_index("AI", [
@@ -2101,7 +2376,7 @@ with ai_tab:
                     "AI accuracy can be compared across 2023–2025, but the question was not asked in 2026. "
                     "Trust was relatively stable in 2023 and 2024 at roughly 42–43%, while distrust increased "
                     "from about 27% to 30%. In 2025, the pattern shifted more noticeably: trust fell to about "
-                    "33% while distrust rose to roughly 46%. More interstingly, in 2025 respondents became considerably more skeptical of "
+                    "33% while distrust rose to roughly 46%. More interestingly, in 2025 respondents became considerably more skeptical of "
                     "AI accuracy in 2025. There was more than double of an increase of \"Highly distrust\" from 2024 (7.9%) to 2025 (19.6%). This finding is also corrobated by the jump in \"Very unfavorable\" "
                     "in the year 2025 for AI Sentiment"
                 ),
@@ -2274,7 +2549,7 @@ with ai_tab:
             adoption_variables = sorted(
                 adoption_terms.loc[adoption_terms["variable"].notna(), "variable"].unique().tolist()
             )
-
+            
             if adoption_variables:
                 selected_adoption_variable = st.radio(
                     "Model variable to visualize",
@@ -2767,16 +3042,33 @@ with graph_tab:
     if data.empty:
         st.info("Load a CSV from the sidebar to create a graph.")
     else:
+        graph_multiselect_columns = {
+            "DevType",
+            "Industry",
+            "LanguageHaveWorkedWith",
+            "LanguageWantToWorkWith",
+            "AISelect",
+        }
+
+        def expand_graph_multiselect(frame: pd.DataFrame, column: str) -> pd.DataFrame:
+            """Explode semicolon-delimited multi-select fields for graphing.
+
+            Several survey fields are multi-select. Keeping values such as
+            ``Developer, back-end;Developer, front-end`` intact creates
+            artificial combination categories, so graphing needs one row per
+            selected category before grouping or aggregating.
+            """
+            if column not in graph_multiselect_columns or column not in frame.columns:
+                return frame
+            expanded = frame.copy()
+            expanded[column] = expanded[column].fillna("").astype(str).str.split(";")
+            expanded = expanded.explode(column)
+            expanded[column] = expanded[column].astype(str).str.strip()
+            return expanded
+
         columns = data.columns.tolist()
         numeric_columns = data.select_dtypes(include="number").columns.tolist()
         tab_anchor("graph-controls")
-        graph_form = st.form("create_graph_form")
-        include_graph_na = graph_form.toggle(
-            "Include N/A",
-            value=False,
-            key="create_graph_include_na",
-            help="Include missing, N/A, and unspecified responses as groups.",
-        )
         group_by_options = [
             column for column in columns
             if column not in numeric_columns or column == "Year"
@@ -2858,6 +3150,17 @@ with graph_tab:
                 )
             return sorted(cleaned_values, key=str.casefold)
 
+        # Use a regular container instead of st.form so dependent selectors
+        # rerun immediately. This keeps the group multiselect synchronized when
+        # the user changes Group by, rather than waiting for Submit.
+        graph_form = st.container(border=True)
+        with graph_form:
+            include_graph_na = st.toggle(
+                "Include N/A",
+                value=False,
+                key="create_graph_include_na",
+                help="Include missing, N/A, and unspecified responses as groups.",
+            )
         control_1, control_2, control_3, control_4 = graph_form.columns(4)
         with control_1:
             x_column = st.selectbox(
@@ -2882,6 +3185,10 @@ with graph_tab:
             )
         with control_3:
             y_options = ["Percentage", "Count"]
+            if "ConvertedCompYearly" in columns:
+                y_options.append("Median compensation")
+            if "ConvertedCompYearlyInflation" in columns:
+                y_options.append("Median compensation (inflation-adjusted)")
             y_column = st.selectbox("Measure", y_options, format_func=clean_label)
         with control_4:
             chart_type = st.selectbox("Chart type", ["Line", "Bar", "Area"])
@@ -2907,7 +3214,11 @@ with graph_tab:
                     key="create_graph_split_years",
                 )
 
-        group_series = data[x_column].fillna(MISSING_LABEL).astype(str)
+        graph_source = expand_graph_multiselect(data, x_column)
+        if comparison_column != "None":
+            graph_source = expand_graph_multiselect(graph_source, comparison_column)
+
+        group_series = graph_source[x_column].fillna(MISSING_LABEL).astype(str)
         if not include_graph_na:
             group_series = group_series[
                 ~group_series.isin({"", "NA", "N/A", MISSING_LABEL})
@@ -2929,7 +3240,7 @@ with graph_tab:
 
         selected_comparison_values = []
         if comparison_column != "None":
-            comparison_series = data[comparison_column].fillna(MISSING_LABEL).astype(str)
+            comparison_series = graph_source[comparison_column].fillna(MISSING_LABEL).astype(str)
             if not include_graph_na:
                 comparison_series = comparison_series[
                     ~comparison_series.isin({"", "NA", "N/A", MISSING_LABEL})
@@ -2956,14 +3267,41 @@ with graph_tab:
                 key=f"create_graph_comparison_values_{comparison_column}",
             )
 
-        graph_form.form_submit_button("Submit")
+        pending_graph_config = {
+            "include_graph_na": include_graph_na,
+            "x_column": x_column,
+            "comparison_column": comparison_column,
+            "y_column": y_column,
+            "chart_type": chart_type,
+            "split_by": split_by,
+            "selected_split_values": list(selected_split_values),
+            "selected_group_values": list(selected_group_values),
+            "selected_comparison_values": list(selected_comparison_values),
+        }
+        submitted_now = graph_form.button("Submit", key="create_graph_submit")
+        if submitted_now or "create_graph_config" not in st.session_state:
+            st.session_state["create_graph_config"] = pending_graph_config
+
+        submitted_graph_config = st.session_state["create_graph_config"]
+        include_graph_na = submitted_graph_config["include_graph_na"]
+        x_column = submitted_graph_config["x_column"]
+        comparison_column = submitted_graph_config["comparison_column"]
+        y_column = submitted_graph_config["y_column"]
+        chart_type = submitted_graph_config["chart_type"]
+        split_by = submitted_graph_config["split_by"]
+        selected_split_values = submitted_graph_config["selected_split_values"]
+        selected_group_values = submitted_graph_config["selected_group_values"]
+        selected_comparison_values = submitted_graph_config["selected_comparison_values"]
+        graph_source = expand_graph_multiselect(data, x_column)
+        if comparison_column != "None":
+            graph_source = expand_graph_multiselect(graph_source, comparison_column)
 
         group_columns = [x_column]
         if split_by != "None":
             group_columns.append(split_by)
         if comparison_column != "None":
             group_columns.append(comparison_column)
-        graph_data = data.copy()
+        graph_data = graph_source.copy()
         if not include_graph_na:
             for group_column in group_columns:
                 group_values = graph_data[group_column].fillna(MISSING_LABEL).astype(str)
@@ -2999,16 +3337,23 @@ with graph_tab:
                 )
                 chart_data = chart_data.drop(columns="Count")
         else:
-            aggregation = st.selectbox("Summarize numeric values with", ["Mean", "Median", "Sum"])
-            numeric_data = graph_data[group_columns + [y_column]].copy()
-            numeric_data[y_column] = pd.to_numeric(numeric_data[y_column], errors="coerce")
-            grouped = numeric_data.dropna(subset=[y_column]).groupby(group_columns, dropna=False)[y_column]
-            if aggregation == "Median":
-                chart_data = grouped.median().reset_index()
-            elif aggregation == "Sum":
-                chart_data = grouped.sum().reset_index()
-            else:
-                chart_data = grouped.mean().reset_index()
+            # Compensation is intentionally exposed as a fixed median measure:
+            # salary responses are highly skewed, and the graph should not
+            # silently mix compensation with the Percentage/Count measures.
+            numeric_column = (
+                "ConvertedCompYearlyInflation"
+                if y_column == "Median compensation (inflation-adjusted)"
+                else "ConvertedCompYearly"
+            )
+            numeric_data = graph_data[group_columns + [numeric_column]].copy()
+            numeric_data[numeric_column] = pd.to_numeric(
+                numeric_data[numeric_column], errors="coerce"
+            )
+            numeric_data = numeric_data[numeric_data[numeric_column] > 0]
+            grouped = numeric_data.dropna(subset=[numeric_column]).groupby(
+                group_columns, dropna=False
+            )[numeric_column]
+            chart_data = grouped.median().reset_index(name=y_column)
 
         chart_data[x_column] = chart_data[x_column].fillna(MISSING_LABEL).astype(str)
         if split_by != "None":
