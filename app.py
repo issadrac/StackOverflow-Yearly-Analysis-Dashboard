@@ -2081,7 +2081,7 @@ with language_tab:
         if language_use_by_x_results:
             st.divider()
             tab_anchor("lang-comparison")
-            st.subheader("Language use by comparison group")
+            st.subheader("Programming Language Co-occurrence by Comparison Group")
             st.caption(
                 "Each cell shows the percentage of respondents using that language who belong to the selected comparison group. "
                 "Because respondents can select multiple languages, percentages across languages are not expected to sum to 100%.")
